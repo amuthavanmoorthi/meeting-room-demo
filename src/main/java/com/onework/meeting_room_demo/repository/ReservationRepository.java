@@ -10,33 +10,41 @@ import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-    // 1) No overlap check: overlap exists if (start < existingEnd) AND (end > existingStart)
-    // We check against APPROVED reservations only
-    @Query(""" 
-SELECT (COUNT(r) > 0) FROM Reservation r
-    WHERE r.room.id = :roomId
-      AND r.status = com.onework.meeting_room_demo.entity.Status.approved
-      AND r.id <> :reservationId
-      AND r.startTime < :end
-      AND r.endTime > :start
-""")
+    // Overlap exists if (start < existingEnd) AND (end > existingStart)
+    // Checks APPROVED only (used for approval validation)
+    @Query("""
+        SELECT (COUNT(r) > 0) FROM Reservation r
+        WHERE r.room.id = :roomId
+          AND r.status = com.onework.meeting_room_demo.entity.Status.approved
+          AND r.id <> :reservationId
+          AND r.startTime < :end
+          AND r.endTime > :start
+    """)
     boolean existsApprovedOverlapExcludingSelf(@Param("roomId") Long roomId,
                                                @Param("reservationId") Long reservationId,
                                                @Param("start") OffsetDateTime start,
                                                @Param("end") OffsetDateTime end);
 
-
-    // 2) Join query by roomId (room + user included)
+    /**
+     * FIX 3: Block conflicts at creation time.
+     * Rule: new reservation cannot overlap with any reservation in same room
+     * that is still active (processing or approved).
+     */
     @Query("""
-        SELECT r FROM Reservation r
-        JOIN FETCH r.room
-        JOIN FETCH r.user
+        SELECT (COUNT(r) > 0) FROM Reservation r
         WHERE r.room.id = :roomId
-        ORDER BY r.startTime
+          AND r.status IN (
+              com.onework.meeting_room_demo.entity.Status.processing,
+              com.onework.meeting_room_demo.entity.Status.approved
+          )
+          AND r.startTime < :end
+          AND r.endTime > :start
     """)
-    List<Reservation> findAllByRoomIdWithJoin(@Param("roomId") Long roomId);
+    boolean existsActiveOverlap(@Param("roomId") Long roomId,
+                                @Param("start") OffsetDateTime start,
+                                @Param("end") OffsetDateTime end);
 
-    // 3) Daily schedule: approved reservations within day range
+    // Daily schedule: approved reservations within day range
     @Query("""
         SELECT r FROM Reservation r
         JOIN FETCH r.room
@@ -49,7 +57,7 @@ SELECT (COUNT(r) > 0) FROM Reservation r
     List<Reservation> findApprovedByDay(@Param("dayStart") OffsetDateTime dayStart,
                                         @Param("dayEnd") OffsetDateTime dayEnd);
 
-    // 4) Monthly status summary
+    // Monthly status summary
     @Query("""
         SELECT r.status, COUNT(r) FROM Reservation r
         WHERE r.startTime >= :monthStart AND r.startTime < :monthEnd
@@ -59,11 +67,63 @@ SELECT (COUNT(r) > 0) FROM Reservation r
                                         @Param("monthEnd") OffsetDateTime monthEnd);
 
     @Query("""
-    SELECT r FROM Reservation r
-    JOIN FETCH r.room
-    JOIN FETCH r.user
-    ORDER BY r.startTime DESC
-""")
+        SELECT r FROM Reservation r
+        JOIN FETCH r.room
+        JOIN FETCH r.user
+        ORDER BY r.startTime DESC
+    """)
     List<Reservation> findAllWithJoin();
 
+    /**
+     * FIX 1 + FIX 5 + FIX 6:
+     * Filtered overview for reservations page / calendar.
+     *
+     * IMPORTANT (Fix 6):
+     * Range filtering uses OVERLAP logic so calendar does not miss cross-boundary events:
+     *   r.startTime < end  AND  r.endTime > start
+     *
+     * Null-safe:
+     * - if start is null => ignore lower bound
+     * - if end is null => ignore upper bound
+     */
+    @Query("""
+        SELECT r FROM Reservation r
+        JOIN FETCH r.room
+        JOIN FETCH r.user
+        WHERE (:roomId IS NULL OR r.room.id = :roomId)
+          AND (:status IS NULL OR r.status = :status)
+          AND (:roomName IS NULL OR LOWER(r.room.name) LIKE LOWER(CONCAT('%', :roomName, '%')))
+          AND (:start IS NULL OR r.endTime > :start)
+          AND (:end IS NULL OR r.startTime < :end)
+        ORDER BY r.startTime DESC
+    """)
+    List<Reservation> findAllFilteredWithJoin(@Param("start") OffsetDateTime start,
+                                              @Param("end") OffsetDateTime end,
+                                              @Param("status") Status status,
+                                              @Param("roomId") Long roomId,
+                                              @Param("roomName") String roomName);
+
+    /**
+     * FIX 5: Get reservations by roomId (JOIN room + user).
+     */
+    @Query("""
+        SELECT r FROM Reservation r
+        JOIN FETCH r.room
+        JOIN FETCH r.user
+        WHERE r.room.id = :roomId
+        ORDER BY r.startTime DESC
+    """)
+    List<Reservation> findAllByRoomIdWithJoin(@Param("roomId") Long roomId);
+
+    /**
+     * FIX 5: Search by room name (JOIN room + user).
+     */
+    @Query("""
+        SELECT r FROM Reservation r
+        JOIN FETCH r.room
+        JOIN FETCH r.user
+        WHERE LOWER(r.room.name) LIKE LOWER(CONCAT('%', :roomName, '%'))
+        ORDER BY r.startTime DESC
+    """)
+    List<Reservation> findAllByRoomNameWithJoin(@Param("roomName") String roomName);
 }

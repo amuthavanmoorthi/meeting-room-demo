@@ -1,6 +1,7 @@
 package com.onework.meeting_room_demo.entity;
 
 import jakarta.persistence.*;
+
 import java.time.OffsetDateTime;
 
 @Entity
@@ -41,7 +42,16 @@ public class Reservation {
     @Column(name = "attendee_count")
     private Integer attendeeCount;
 
+    @Column(name = "cancel_reason", length = 255)
+    private String cancelReason;
 
+    @Column(name = "cancel_remarks", length = 500)
+    private String cancelRemarks;
+
+    @Column(name = "cancelled_at")
+    private OffsetDateTime cancelledAt;
+
+    // ---------- Getters ----------
     public Long getId() { return id; }
     public Room getRoom() { return room; }
     public User getUser() { return user; }
@@ -53,6 +63,12 @@ public class Reservation {
     public String getMeetingPurpose() { return meetingPurpose; }
     public Integer getAttendeeCount() { return attendeeCount; }
 
+    // IMPORTANT: Correct JavaBean casing (Fixes your compilation error)
+    public String getCancelReason() { return cancelReason; }
+    public String getCancelRemarks() { return cancelRemarks; }
+    public OffsetDateTime getCancelledAt() { return cancelledAt; }
+
+    // ---------- Setters ----------
     public void setRoom(Room room) { this.room = room; }
     public void setUser(User user) { this.user = user; }
     public void setStartTime(OffsetDateTime startTime) { this.startTime = startTime; }
@@ -62,4 +78,7 @@ public class Reservation {
     public void setMeetingPurpose(String meetingPurpose) { this.meetingPurpose = meetingPurpose; }
     public void setAttendeeCount(Integer attendeeCount) { this.attendeeCount = attendeeCount; }
 
+    public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
+    public void setCancelRemarks(String cancelRemarks) { this.cancelRemarks = cancelRemarks; }
+    public void setCancelledAt(OffsetDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
 }
