@@ -180,7 +180,8 @@ Yuan Ze Univeristy
 <img width="1920" height="947" alt="Dashboard" src="https://github.com/user-attachments/assets/ebad4021-2534-4105-aa86-9ae87b50fad3" />
 <img width="1920" height="911" alt="reservation" src="https://github.com/user-attachments/assets/f96e7ea4-c4bb-49b9-a27d-3184dd22e3b5" />
 <img width="1920" height="911" alt="create reservation" src="https://github.com/user-attachments/assets/5adb4b00-8921-4693-8057-f9ce8d9d0c6e" />
-<img width="1920" height="911" alt="Reservation created" src="https://github.com/user-attachments/<img width="1920" height="911" alt="cancel" src="https://github.com/user-attachments/assets/8e863ae3-81db-46f2-9da2-12d6332d65d7" />
-assets/b0ddf875-b036-4d51-8cfe-0e910b53c11d" /><img width="1920" height="911" alt="cancelled" src="https://github.com/user-attachments/assets/7345c45e-1308-48ce-ba0b-19dab656ebe3" />
+<img width="1920" height="911" alt="Reservation created" src="https://github.com/user-attachments/assets/b0ddf875-b036-4d51-8cfe-0e910b53c11d" />
+<img width="1920" height="911" alt="cancel" src="https://github.com/user-attachments/assets/8e863ae3-81db-46f2-9da2-12d6332d65d7" />
+<img width="1920" height="911" alt="cancelled" src="https://github.com/user-attachments/assets/7345c45e-1308-48ce-ba0b-19dab656ebe3" />
 <img width="1920" height="1135" alt="Daily Schedule" src="https://github.com/user-attachments/assets/583e8479-0a32-4e16-baff-798c79c096a5" />
 <img width="1920" height="911" alt="statistics" src="https://github.com/user-attachments/assets/e0077314-ee74-4ddc-85db-8094b77cbeaf" />
